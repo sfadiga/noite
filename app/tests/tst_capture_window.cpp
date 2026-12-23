@@ -60,6 +60,7 @@ private slots:
         w.window.summonNote(made.id);
         QVERIFY(w.window.isVisible());
         QCOMPARE(w.edit->toPlainText(), QString("hello"));
+        QTest::keyClick(w.edit, Qt::Key_End, Qt::ControlModifier); // a note opens at the top
         QTest::keyClicks(w.edit, " world");
         QTest::keyClick(w.edit, Qt::Key_Escape);
         QVERIFY(!w.window.isVisible());

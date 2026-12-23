@@ -164,11 +164,11 @@ private slots:
         b.openA();
         QWidget* panel = b.overlay().panel();
         const QPoint centred = panel->pos();
-        test::drag(panel, QPoint(4, 4), QPoint(40, 20));
+        test::drag(panel, QPoint(9, 9), QPoint(40, 20)); // inside the margin, past the resize band
         QCOMPARE(panel->pos(), centred + QPoint(40, 20));
         QVERIFY(b.overlay().isOpen()); // a drag isn't a backdrop click
 
-        test::drag(panel, QPoint(4, 4), QPoint(-5000, -5000)); // stays on the board
+        test::drag(panel, QPoint(9, 9), QPoint(-5000, -5000)); // stays on the board
         QVERIFY(b.overlay().rect().contains(panel->geometry()));
 
         QTest::keyClick(b.overlay().editor(), Qt::Key_Escape);

@@ -180,11 +180,12 @@ private slots:
     void setDueAndClear()
     {
         Board w;
-        w.window->setTab(Tab::Upcoming); // a future date moves the card out of Today
         w.select(w.b);
-        w.window->setDue(QDate(2026, 10, 16));
+        w.window->setDue(QDate(2026, 10, 16)); // a future date moves the card to Upcoming
         QCOMPARE(w.store().get(w.b).due, std::optional<QDate>(QDate(2026, 10, 16)));
-        QCOMPARE(w.current(), w.b);
+        w.window->setTab(Tab::Upcoming);
+        QVERIFY(w.window->model().rowOf(w.b) >= 0);
+        w.select(w.b);
         w.window->setDue(std::nullopt);
         QCOMPARE(w.store().get(w.b).due, std::nullopt);
     }

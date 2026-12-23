@@ -304,6 +304,7 @@ private slots:
         const ScratchId id = *app.reviewWindow()->currentId();
         CaptureWindow* pad = app.captureWindow();
         pad->summonNote(id);
+        QTest::keyClick(pad->editor(), Qt::Key_End, Qt::ControlModifier); // a note opens at the top
         QTest::keyClicks(pad->editor(), " today");
         app.reviewWindow()->trash();
         QVERIFY(!pad->isVisible());
@@ -320,6 +321,7 @@ private slots:
         QTRY_VERIFY(app.reviewWindow());
         CaptureWindow* pad = app.captureWindow();
         pad->summonNote(*app.reviewWindow()->currentId());
+        QTest::keyClick(pad->editor(), Qt::Key_End, Qt::ControlModifier); // a note opens at the top
         QTest::keyClicks(pad->editor(), " today");
         app.reviewWindow()->editCurrent();
         QVERIFY(!pad->isVisible());
