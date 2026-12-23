@@ -6,11 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
+### Added
+
+- A new note starts with its weekday's colour: Monday red, Tuesday orange, Wednesday yellow, Thursday green, Friday blue, the weekend purple. `Ctrl+Shift+C` still changes it or clears it.
+- The note panel on the board can be resized by its edges, and keeps its size for the next note until noite quits.
+
 ### Changed
 
 - The board's All tab is now **Upcoming**: only notes due after today, soonest first. All repeated Today's notes, so the two looked the same unless a note had a future date. `Ctrl+2` opens it.
-- A new note starts with its weekday's colour: Monday red, Tuesday orange, Wednesday yellow, Thursday green, Friday blue, the weekend purple. `Ctrl+Shift+C` still changes it or clears it.
-- The note panel on the board can be resized by its edges, and keeps its size for the next note until noite quits.
 - When Windows logs off or shuts down, the log gets a `session ending` line. Windows ends noite before it can log `noite quit`, so a run that stops without that line is no longer a mystery.
 
 ### Fixed
@@ -61,7 +66,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - First-run setup and a Settings dialog.
 - A portable single exe: no installer, and your data stays next to it.
 
-[Unreleased]: https://github.com/sfadiga/noite/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/sfadiga/noite/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/sfadiga/noite/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/sfadiga/noite/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/sfadiga/noite/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/sfadiga/noite/releases/tag/v1.0.0
