@@ -15,6 +15,7 @@
 #include <noite/store.h>
 
 #include <QListView>
+#include <QScrollBar>
 #include <QTest>
 
 using namespace noite;
@@ -69,6 +70,7 @@ private slots:
     {
         Board b;
         b.openA();
+        QTest::keyClick(b.overlay().editor(), Qt::Key_End, Qt::ControlModifier);
         QTest::keyClicks(b.overlay().editor(), " beta");
         QTest::keyClick(b.overlay().editor(), Qt::Key_Escape); // inside the autosave debounce
         QVERIFY(!b.overlay().isOpen());
@@ -94,7 +96,7 @@ private slots:
         b.overlay().editor()->selectAll();
         QTest::keyClick(b.overlay().editor(), Qt::Key_Delete);
         QTest::keyClick(b.overlay().editor(), Qt::Key_Escape);
-        QCOMPARE(b.store().list(Tab::All, test::today()).size(), 0);
+        QCOMPARE(b.store().list(Tab::Today, test::today()).size(), 0);
         QCOMPARE(b.window->model().rowCount(), 0);
     }
 
@@ -109,6 +111,42 @@ private slots:
         QCOMPARE(b.window->model().rowCount(), 2);
         const int row = b.window->grid()->currentIndex().row();
         QCOMPARE(b.window->model().summary(row).title, QString("new one"));
+        // D38: today's colour (test::today() is a Thursday)
+        QCOMPARE(b.window->model().summary(row).color, std::optional<Color>(Color::Green));
+    }
+
+    // A long note opens at its first line, not scrolled to its end.
+    void longNoteOpensAtTheTop()
+    {
+        Board b;
+        QStringList lines;
+        for (int i = 0; i < 200; ++i)
+            lines << QString("line %1").arg(i);
+        const ScratchId id = b.store().createScratch(test::html(lines)).id;
+        b.window->reload();
+        b.window->grid()->setCurrentIndex(b.window->model().index(b.window->model().rowOf(id)));
+        QTest::keyClick(b.window->grid(), Qt::Key_Return);
+        QVERIFY(b.overlay().isOpen());
+        QCOMPARE(b.overlay().editor()->textCursor().position(), 0);
+        QCOMPARE(b.overlay().editor()->verticalScrollBar()->value(), 0);
+        QVERIFY(b.overlay().editor()->verticalScrollBar()->maximum() > 0); // it does scroll
+    }
+
+    // The panel resizes by its edges, stays inside the board, and keeps its size for the next note.
+    void panelResizesAndKeepsItsSize()
+    {
+        Board b;
+        b.window->resize(1000, 800);
+        b.openA();
+        QWidget* panel = b.overlay().panel();
+        const QSize start = panel->size();
+        test::drag(panel, QPoint(start.width() - 2, start.height() - 2), QPoint(80, 60));
+        QCOMPARE(panel->size(), start + QSize(80, 60));
+        QTest::keyClick(b.overlay().editor(), Qt::Key_Escape);
+        b.openA();
+        QCOMPARE(panel->size(), start + QSize(80, 60));
+        test::drag(panel, QPoint(2, 2), QPoint(-5000, -5000));
+        QVERIFY(b.overlay().rect().contains(panel->geometry()));
     }
 
     void clickOpensCard()
@@ -126,11 +164,11 @@ private slots:
         b.openA();
         QWidget* panel = b.overlay().panel();
         const QPoint centred = panel->pos();
-        test::drag(panel, QPoint(4, 4), QPoint(40, 20));
+        test::drag(panel, QPoint(9, 9), QPoint(40, 20)); // inside the margin, past the resize band
         QCOMPARE(panel->pos(), centred + QPoint(40, 20));
         QVERIFY(b.overlay().isOpen()); // a drag isn't a backdrop click
 
-        test::drag(panel, QPoint(4, 4), QPoint(-5000, -5000)); // stays on the board
+        test::drag(panel, QPoint(9, 9), QPoint(-5000, -5000)); // stays on the board
         QVERIFY(b.overlay().rect().contains(panel->geometry()));
 
         QTest::keyClick(b.overlay().editor(), Qt::Key_Escape);
@@ -151,6 +189,7 @@ private slots:
     {
         Board b;
         b.openA();
+        QTest::keyClick(b.overlay().editor(), Qt::Key_End, Qt::ControlModifier);
         QTest::keyClicks(b.overlay().editor(), " gamma");
         b.window->close();
         QCOMPARE(b.text(b.a), QString("alpha gamma"));

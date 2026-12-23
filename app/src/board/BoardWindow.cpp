@@ -141,9 +141,9 @@ BoardWindow::BoardWindow(noite::Store& store, AttachmentStore& attachments, std:
     connect(&searchDelay_, &QTimer::timeout, this, [this] { model_->setSearch(search_->text()); });
     connect(search_, &QLineEdit::textChanged, &searchDelay_, qOverload<>(&QTimer::start));
     connect(tabs_, &TabStrip::currentChanged, this, [this](int index) { model_->setTab(noite::Tab(index)); });
-    // Ctrl+1..5: Today, All, Completed, Deferred, Trash; not while a note is open over the board.
+    // Ctrl+1..5: Today, Upcoming, Completed, Deferred, Trash; not while a note is open over the board.
     for (const noite::Tab tab :
-         {noite::Tab::Today, noite::Tab::All, noite::Tab::Completed, noite::Tab::Deferred, noite::Tab::Trash}) {
+         {noite::Tab::Today, noite::Tab::Upcoming, noite::Tab::Completed, noite::Tab::Deferred, noite::Tab::Trash}) {
         auto* shortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key(Qt::Key_1 + int(tab))), this);
         connect(shortcut, &QShortcut::activated, this, [this, tab] {
             if (!overlay_->isOpen())

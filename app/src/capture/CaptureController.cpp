@@ -15,8 +15,9 @@ CaptureController::CaptureController(noite::Store& store, NoteEdit& editor, std:
     : QObject(parent)
     , store_(store)
     , editor_(editor)
+    , today_(std::move(today))
 {
-    editor_.setToday(std::move(today));
+    editor_.setToday(today_);
     autosave_.setSingleShot(true);
     autosave_.setInterval(kAutosaveMs);
     connect(&autosave_, &QTimer::timeout, this, &CaptureController::save);
@@ -42,6 +43,7 @@ void CaptureController::reset()
 void CaptureController::begin()
 {
     reset();
+    color_ = weekdayColor(today_());
     emit dueChanged(due_);
     emit colorChanged(color_);
     emit tagsChanged();
@@ -87,7 +89,7 @@ void CaptureController::open(const noite::ScratchId& id)
         loadTags(scratch);
         resetting_ = true;
         editor_.setHtml(scratch.html);
-        editor_.moveCursor(QTextCursor::End);
+        editor_.moveCursor(QTextCursor::Start); // and the view scrolls to the top with it
         resetting_ = false;
     } catch (const std::exception& error) {
         report(error);
@@ -179,6 +181,13 @@ std::optional<Color> CaptureController::nextColor(std::optional<Color> color)
         return order[0];
     const auto it = std::find(std::begin(order), std::end(order), *color);
     return (it + 1 == std::end(order)) ? std::nullopt : std::optional<Color>(*(it + 1));
+}
+
+Color CaptureController::weekdayColor(QDate day)
+{
+    static constexpr Color byDay[] = {Color::Red,  Color::Orange, Color::Yellow, Color::Green,
+                                      Color::Blue, Color::Purple, Color::Purple}; // Monday first
+    return byDay[day.isValid() ? day.dayOfWeek() - 1 : 0];
 }
 
 void CaptureController::cycleColor()

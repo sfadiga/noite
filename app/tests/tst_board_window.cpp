@@ -88,7 +88,7 @@ private slots:
         b.window->searchField()->setFocus();
         QTest::keyClicks(b.window->searchField(), "buy");
         QTest::keyClick(b.window->searchField(), Qt::Key_2, Qt::ControlModifier);
-        QCOMPARE(b.window->model().tab(), Tab::All);
+        QCOMPARE(b.window->model().tab(), Tab::Upcoming);
         QCOMPARE(b.window->searchField()->text(), QString("buy"));
     }
 
@@ -191,10 +191,10 @@ private slots:
         b.show();
         TabStrip* tabs = b.window->tabStrip();
         QCOMPARE(QStringList({tabs->label(0), tabs->label(1), tabs->label(2), tabs->label(3), tabs->label(4)}),
-                 QStringList({"TODAY", "ALL", "COMPLETED", "DEFERRED", "TRASH"}));
+                 QStringList({"TODAY", "UPCOMING", "COMPLETED", "DEFERRED", "TRASH"}));
         QCOMPARE(QStringList({tabs->countText(0), tabs->countText(1), tabs->countText(2), tabs->countText(3),
                               tabs->countText(4)}),
-                 QStringList({"3", "3", "1", "0", "0"}));
+                 QStringList({"3", "0", "1", "0", "0"}));
         for (int i = 1; i < 5; ++i)
             QCOMPARE(tabs->button(i)->size(), tabs->button(0)->size());
         QVERIFY(tabs->button(0)->font().pointSizeF() > b.window->font().pointSizeF());
@@ -314,9 +314,9 @@ private slots:
         QSignalSpy resets(&b.window->model(), &QAbstractItemModel::modelReset);
         BoardFilter red;
         red.colors = {Color::Red};
-        b.window->restoreViewState({Tab::All, "milk", red, {}});
+        b.window->restoreViewState({Tab::Upcoming, "milk", red, {}});
         QCOMPARE(resets.size(), 1);
-        QCOMPARE(b.window->model().tab(), Tab::All);
+        QCOMPARE(b.window->model().tab(), Tab::Upcoming);
         QCOMPARE(b.window->model().search(), QString("milk"));
         QCOMPARE(b.window->model().filter(), red);
     }

@@ -4,7 +4,7 @@
 
 A note-taking app for busy people who get things done. Press a hotkey, write, and it's there tomorrow.
 
-> **Status: 1.1.0 adds export to HTML/PDF, a Deferred tab and an icon (M8), on top of the v1 features (M1–M7), shipped as a single `noite.exe`.** *noite* is a working name.
+> **Status: 1.2.0 adds an Upcoming tab, weekday colours for new notes and a resizable note panel, on top of 1.1.0 (export, the Deferred tab, the icon) and the v1 features (M1–M7), shipped as a single `noite.exe`.** *noite* is a working name.
 
 <img width="1002" height="732" alt="image" src="https://github.com/user-attachments/assets/8369d8ed-901c-44e8-a341-837aec25f573" />
 
@@ -16,7 +16,7 @@ A note-taking app for busy people who get things done. Press a hotkey, write, an
 - **Rich notes:**
   - markdown typing shortcuts (`#`, `-`, `[]`, `**bold**`, `[link](url)`),
   - rich paste from browsers and Word, images, tables.
-- **A board:** Today / All / Completed / Deferred / Trash tabs (`Ctrl+1`–`Ctrl+5`), bundles, filter chips by tag, colour or due date, and full-text search.
+- **A board:** Today / Upcoming / Completed / Deferred / Trash tabs (`Ctrl+1`–`Ctrl+5`), bundles, filter chips by tag, colour or due date, and full-text search.
 - **Defer:** `L` parks a note in the Deferred tab, where it raises no reminders until you bring it back.
 - **Export:** a note to one HTML file or a PDF, images included (`Ctrl+E` or the card menu's **Export…**).
 - **A start-of-day review:** overdue, due today, then the oldest notes first.
@@ -51,8 +51,8 @@ Why Qt and not Tauri: [Tauri spike](docs/spikes/2026-10-hotkey-latency.md) vs [Q
 | | |
 |---|---|
 | [Requirements](docs/requirements.md) | the original 24 requirements |
-| [Spec](docs/spec.md) | v1 design decisions (D1–D30) and requirements traceability |
-| [Roadmap](docs/superpowers/plans/2026-10-15-noite-roadmap.md) | milestones M0–M7 (M7 is split into M7a–M7d) |
+| [Spec](docs/spec.md) | design decisions (D1–D30 for v1, D31–D38 since) and requirements traceability |
+| [Roadmap](docs/superpowers/plans/2026-10-15-noite-roadmap.md) | milestones M0–M7 for v1 (M7 is split into M7a–M7d) and M8a–M8d for 1.1.0 |
 | [Spike findings](docs/spikes/) | measurements and lessons from the prototypes |
 
 ## Repository layout

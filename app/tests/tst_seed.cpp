@@ -20,7 +20,7 @@ private slots:
         auto f = test::fixture();
         seedBoard(*f->store, 200, test::today(), 42, [&](qint64 ms) { f->clock->set(ms); });
 
-        const auto all = f->store->list(Tab::All, test::today());
+        const auto all = f->store->list(Tab::Today, test::today()) + f->store->list(Tab::Upcoming, test::today());
         const auto done = f->store->list(Tab::Completed, test::today());
         const auto trash = f->store->list(Tab::Trash, test::today());
         QCOMPARE(all.size() + done.size() + trash.size(), 200);
@@ -44,7 +44,7 @@ private slots:
         seedBoard(*f->store, 200, test::today(), 42, [&](qint64 ms) { f->clock->set(ms); });
         QVERIFY(!f->store->listBundles().isEmpty());
         qsizetype bundled = 0;
-        for (Tab tab : {Tab::All, Tab::Completed, Tab::Trash})
+        for (Tab tab : {Tab::Today, Tab::Upcoming, Tab::Completed, Tab::Trash})
             for (const ScratchSummary& s : f->store->list(tab, test::today()))
                 bundled += s.bundleId.has_value();
         QVERIFY2(bundled >= 10, qPrintable(QString::number(bundled)));

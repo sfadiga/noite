@@ -33,6 +33,7 @@ struct Window {
 
     Window() { edit->setAttachmentStore(&attachments); }
     qsizetype count(Tab tab) { return f->store->list(tab, QDate(2026, 10, 15)).size(); }
+    qsizetype active() { return count(Tab::Today) + count(Tab::Upcoming); }
 };
 
 } // namespace
@@ -49,7 +50,7 @@ private slots:
         QTest::keyClicks(w.edit, "note");
         QTest::keyClick(w.edit, Qt::Key_Escape);
         QVERIFY(!w.window.isVisible());
-        QCOMPARE(w.count(Tab::All), 1);
+        QCOMPARE(w.active(), 1);
     }
 
     void summonNoteOpensExisting()
@@ -59,6 +60,7 @@ private slots:
         w.window.summonNote(made.id);
         QVERIFY(w.window.isVisible());
         QCOMPARE(w.edit->toPlainText(), QString("hello"));
+        QTest::keyClick(w.edit, Qt::Key_End, Qt::ControlModifier); // a note opens at the top
         QTest::keyClicks(w.edit, " world");
         QTest::keyClick(w.edit, Qt::Key_Escape);
         QVERIFY(!w.window.isVisible());
@@ -94,9 +96,11 @@ private slots:
     {
         Window w;
         w.window.summon();
+        QVERIFY(w.controller.color() == Color::Green); // a Thursday's colour
+        QVERIFY(w.window.footerText().contains("green", Qt::CaseInsensitive));
         QTest::keyClick(w.edit, Qt::Key_C, Qt::ControlModifier | Qt::ShiftModifier);
-        QVERIFY(w.controller.color() == Color::Red);
-        QVERIFY(w.window.footerText().contains("red", Qt::CaseInsensitive));
+        QVERIFY(w.controller.color() == Color::Blue);
+        QVERIFY(w.window.footerText().contains("blue", Qt::CaseInsensitive));
     }
 
     void dueShowsInFooter()
@@ -240,7 +244,7 @@ private slots:
         QTest::keyClicks(tags, "#Trip");
         QTest::keyClick(tags, Qt::Key_Escape);
         QVERIFY(!w.window.isVisible());
-        const QList<ScratchSummary> all = w.f->store->list(Tab::All, QDate(2026, 10, 15));
+        const QList<ScratchSummary> all = w.f->store->list(Tab::Today, QDate(2026, 10, 15));
         QCOMPARE(all.size(), 1);
         QCOMPARE(w.f->store->get(all[0].id).manualTags, QStringList({"trip"}));
     }
@@ -254,7 +258,7 @@ private slots:
         QTest::keyClicks(w.window.footerBar()->tagField(), "#1abc");
         QCOMPARE(w.window.footerBar()->errorText(), QString("Invalid tag: 1abc"));
         QTest::keyClick(w.window.footerBar()->tagField(), Qt::Key_Escape);
-        const QList<ScratchSummary> all = w.f->store->list(Tab::All, QDate(2026, 10, 15));
+        const QList<ScratchSummary> all = w.f->store->list(Tab::Today, QDate(2026, 10, 15));
         QCOMPARE(all.size(), 1);
         QVERIFY(w.f->store->get(all[0].id).manualTags.isEmpty());
     }

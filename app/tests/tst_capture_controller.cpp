@@ -27,6 +27,7 @@ struct Capture {
     Capture() { edit.setAttachmentStore(&attachments); }
     Store& store() { return *f->store; }
     qsizetype count(Tab tab) { return store().list(tab, QDate(2026, 10, 15)).size(); }
+    qsizetype active() { return count(Tab::Today) + count(Tab::Upcoming); }
 };
 
 } // namespace
@@ -41,7 +42,7 @@ private slots:
         c.controller.begin();
         QTest::qWait(CaptureController::kAutosaveMs + 150);
         QVERIFY(!c.controller.currentId());
-        QCOMPARE(c.count(Tab::All), 0);
+        QCOMPARE(c.active(), 0);
     }
 
     void typingSavesAfterDebounce()
@@ -49,7 +50,7 @@ private slots:
         Capture c;
         c.controller.begin();
         QTest::keyClicks(&c.edit, "hello");
-        QCOMPARE(c.count(Tab::All), 0); // nothing written while typing
+        QCOMPARE(c.active(), 0); // nothing written while typing
         QTRY_VERIFY_WITH_TIMEOUT(c.controller.currentId().has_value(), 2000);
         QCOMPARE(c.store().get(*c.controller.currentId()).title, QString("hello"));
     }
@@ -77,7 +78,7 @@ private slots:
         c.edit.selectAll();
         QTest::keyClick(&c.edit, Qt::Key_Delete);
         c.controller.dismiss();
-        QCOMPARE(c.count(Tab::All), 0);
+        QCOMPARE(c.active(), 0);
         QVERIFY(!c.controller.currentId());
     }
 
@@ -88,7 +89,7 @@ private slots:
         c.controller.begin();
         QTest::keyClicks(&c.edit, "call bob");
         c.controller.markDoneAndClose(); // still inside the debounce window
-        QCOMPARE(c.count(Tab::All), 0);
+        QCOMPARE(c.active(), 0);
         QCOMPARE(c.count(Tab::Completed), 1);
         QCOMPARE(finished.count(), 1);
     }
@@ -107,18 +108,40 @@ private slots:
     void colourCycles()
     {
         Capture c;
-        c.controller.begin();
+        c.controller.begin(); // a Thursday: green
         c.controller.cycleColor(); // before the scratch exists: kept pending
         QTest::keyClicks(&c.edit, "x");
         c.controller.flush();
         const ScratchId id = *c.controller.currentId();
-        QVERIFY(c.store().get(id).color == Color::Red);
-        for (Color expected : {Color::Orange, Color::Yellow, Color::Green, Color::Blue, Color::Purple}) {
-            c.controller.cycleColor();
-            QVERIFY(c.store().get(id).color == expected);
-        }
+        QVERIFY(c.store().get(id).color == Color::Blue);
+        c.controller.cycleColor();
+        QVERIFY(c.store().get(id).color == Color::Purple);
         c.controller.cycleColor();
         QVERIFY(!c.store().get(id).color);
+        c.controller.cycleColor();
+        QVERIFY(c.store().get(id).color == Color::Red);
+    }
+
+    // D38: a new note takes its weekday's colour; an opened note keeps its own.
+    void newNoteTakesWeekdayColour()
+    {
+        Capture c;
+        QSignalSpy colour(&c.controller, &CaptureController::colorChanged);
+        c.controller.begin(); // 2026-10-15, a Thursday
+        QCOMPARE(c.controller.color(), std::optional<Color>(Color::Green));
+        QCOMPARE(colour.count(), 1);
+        QTest::keyClicks(&c.edit, "x");
+        c.controller.flush();
+        QCOMPARE(c.store().get(*c.controller.currentId()).color, std::optional<Color>(Color::Green));
+    }
+
+    void weekdayColours()
+    {
+        const QDate monday(2026, 10, 12);
+        const Color expected[] = {Color::Red,  Color::Orange, Color::Yellow, Color::Green,
+                                  Color::Blue, Color::Purple, Color::Purple};
+        for (int i = 0; i < 7; ++i)
+            QCOMPARE(CaptureController::weekdayColor(monday.addDays(i)), expected[i]);
     }
 
     void imageOnlyNoteIsKept()
@@ -131,7 +154,7 @@ private slots:
         mime.setImageData(img);
         c.edit.insertFromMimeData(&mime);
         c.controller.dismiss();
-        QCOMPARE(c.count(Tab::All), 1);
+        QCOMPARE(c.active(), 1);
     }
 
     void failedSaveKeepsTextAndReports()
@@ -159,7 +182,7 @@ private slots:
         QVERIFY(c.edit.toPlainText().isEmpty());
         QTest::keyClicks(&c.edit, "two");
         c.controller.dismiss();
-        QCOMPARE(c.count(Tab::All), 2);
+        QCOMPARE(c.active(), 2);
     }
 
     // ---- Opening an existing note (the board's overlay) ----
@@ -192,10 +215,12 @@ private slots:
         const ScratchId id = c.store().createScratch(test::html({"hello"})).id;
         QSignalSpy saved(&c.controller, &CaptureController::saved);
         c.controller.open(id);
-        QTest::keyClicks(&c.edit, " world"); // typing continues at the end
+        QCOMPARE(c.edit.textCursor().position(), 0); // opens at the top
+        c.edit.moveCursor(QTextCursor::End);
+        QTest::keyClicks(&c.edit, " world");
         c.controller.flush();
         QCOMPARE(content::plainText(c.store().get(id).html), QString("hello world"));
-        QCOMPARE(c.count(Tab::All), 1);
+        QCOMPARE(c.active(), 1);
         QCOMPARE(saved.count(), 1);
         QCOMPARE(saved[0][0].value<ScratchId>(), id);
     }
@@ -208,7 +233,7 @@ private slots:
         c.edit.selectAll();
         QTest::keyClick(&c.edit, Qt::Key_Delete);
         c.controller.dismiss();
-        QCOMPARE(c.count(Tab::All), 0);
+        QCOMPARE(c.active(), 0);
     }
 
     void cycleAfterOpenUpdatesStore()
@@ -273,7 +298,7 @@ private slots:
         c.controller.begin();
         c.controller.setManualTags({"trip"});
         c.controller.dismiss();
-        QCOMPARE(c.count(Tab::All), 0);
+        QCOMPARE(c.active(), 0);
     }
 
     void openLoadsManualAndInlineTags()

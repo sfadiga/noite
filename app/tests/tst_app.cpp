@@ -304,6 +304,7 @@ private slots:
         const ScratchId id = *app.reviewWindow()->currentId();
         CaptureWindow* pad = app.captureWindow();
         pad->summonNote(id);
+        QTest::keyClick(pad->editor(), Qt::Key_End, Qt::ControlModifier); // a note opens at the top
         QTest::keyClicks(pad->editor(), " today");
         app.reviewWindow()->trash();
         QVERIFY(!pad->isVisible());
@@ -320,6 +321,7 @@ private slots:
         QTRY_VERIFY(app.reviewWindow());
         CaptureWindow* pad = app.captureWindow();
         pad->summonNote(*app.reviewWindow()->currentId());
+        QTest::keyClick(pad->editor(), Qt::Key_End, Qt::ControlModifier); // a note opens at the top
         QTest::keyClicks(pad->editor(), " today");
         app.reviewWindow()->editCurrent();
         QVERIFY(!pad->isVisible());
@@ -613,7 +615,7 @@ private slots:
         QVERIFY(backend.registered.contains(App::kBoardHotkeyId));
 
         app.showBoard();
-        app.boardWindow()->setTab(Tab::All);
+        app.boardWindow()->setTab(Tab::Today); // the golden notes are dated in the past
         // A bundle shows as one stack card; count the notes behind the cards.
         auto notesShown = [&] {
             int n = 0;
@@ -969,7 +971,7 @@ private slots:
         QVERIFY(app.store()->settings().setupCompleted);
         QVERIFY(app.captureWindow()->isVisible());
         QCOMPARE(app.captureWindow()->editor()->toPlainText(), QString("draft"));
-        QCOMPARE(app.store()->list(Tab::All, QDate::currentDate(), "Welcome").size(), 0);
+        QCOMPARE(app.store()->list(Tab::Today, QDate::currentDate(), "Welcome").size(), 0);
     }
 
     void wizardFinishSaveFailureToasts()

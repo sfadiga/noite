@@ -113,7 +113,7 @@ private slots:
         Store& store = *o.store;
 
         QHash<QString, ScratchSummary> byTitle;
-        for (Tab tab : {Tab::Today, Tab::All, Tab::Completed, Tab::Deferred, Tab::Trash})
+        for (Tab tab : {Tab::Today, Tab::Upcoming, Tab::Completed, Tab::Deferred, Tab::Trash})
             for (const ScratchSummary& s : store.list(tab, goldenToday()))
                 byTitle.insert(s.title, s);
 
@@ -199,10 +199,14 @@ private slots:
         openGolden(version, o);
         QVERIFY(o.store);
 
-        QCOMPARE(o.store->list(Tab::All, goldenToday()).size(), m["activeCount"].toInt());
-        QCOMPARE(o.store->tabCounts(goldenToday()).of(Tab::All), m["activeCount"].toInt());
+        const QDate day = goldenToday();
+        QCOMPARE(o.store->list(Tab::Today, day).size() + o.store->list(Tab::Upcoming, day).size(),
+                 m["activeCount"].toInt());
+        const TabCounts counts = o.store->tabCounts(day);
+        QCOMPARE(counts.of(Tab::Today) + counts.of(Tab::Upcoming), m["activeCount"].toInt());
 
-        const auto hits = o.store->list(Tab::All, goldenToday(), m["searchWord"].toString());
+        const auto hits = o.store->list(Tab::Today, day, m["searchWord"].toString())
+            + o.store->list(Tab::Upcoming, day, m["searchWord"].toString());
         QCOMPARE(hits.size(), 1);
         QCOMPARE(hits[0].title, m["searchHit"].toString());
     }
