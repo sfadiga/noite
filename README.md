@@ -16,7 +16,7 @@ A note-taking app for busy people who get things done. Press a hotkey, write, an
 - **Rich notes:**
   - markdown typing shortcuts (`#`, `-`, `[]`, `**bold**`, `[link](url)`),
   - rich paste from browsers and Word, images, tables.
-- **A board:** Today / All / Completed / Deferred / Trash tabs (`Ctrl+1`–`Ctrl+5`), bundles, filter chips by tag, colour or due date, and full-text search.
+- **A board:** Today / Upcoming / Completed / Deferred / Trash tabs (`Ctrl+1`–`Ctrl+5`), bundles, filter chips by tag, colour or due date, and full-text search.
 - **Defer:** `L` parks a note in the Deferred tab, where it raises no reminders until you bring it back.
 - **Export:** a note to one HTML file or a PDF, images included (`Ctrl+E` or the card menu's **Export…**).
 - **A start-of-day review:** overdue, due today, then the oldest notes first.
@@ -51,8 +51,8 @@ Why Qt and not Tauri: [Tauri spike](docs/spikes/2026-10-hotkey-latency.md) vs [Q
 | | |
 |---|---|
 | [Requirements](docs/requirements.md) | the original 24 requirements |
-| [Spec](docs/spec.md) | v1 design decisions (D1–D30) and requirements traceability |
-| [Roadmap](docs/superpowers/plans/2026-10-15-noite-roadmap.md) | milestones M0–M7 (M7 is split into M7a–M7d) |
+| [Spec](docs/spec.md) | design decisions (D1–D30 for v1, D31–D38 since) and requirements traceability |
+| [Roadmap](docs/superpowers/plans/2026-10-15-noite-roadmap.md) | milestones M0–M7 for v1 (M7 is split into M7a–M7d) and M8a–M8d for 1.1.0 |
 | [Spike findings](docs/spikes/) | measurements and lessons from the prototypes |
 
 ## Repository layout

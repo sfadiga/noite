@@ -42,8 +42,8 @@ QString tabWhere(Tab tab)
     switch (tab) {
     case Tab::Today:
         return "status = 'active' AND (due_date IS NULL OR due_date <= ?1)";
-    case Tab::All:
-        return "status = 'active'";
+    case Tab::Upcoming:
+        return "status = 'active' AND due_date > ?1";
     case Tab::Completed:
         return "status = 'done'";
     case Tab::Deferred:
@@ -58,8 +58,9 @@ QString tabOrder(Tab tab)
 {
     switch (tab) {
     case Tab::Today:
-    case Tab::All:
         return QString("%1, due_date, created_at, id").arg(kBucket);
+    case Tab::Upcoming:
+        return "due_date, created_at, id";
     case Tab::Completed:
         return "done_at DESC, id";
     case Tab::Deferred:
@@ -184,7 +185,7 @@ TabCounts Store::tabCounts(QDate today, const QString& search, const BoardFilter
     const std::optional<QString> match = ftsQuery(search);
     QStringList binds;
     const QString sql = "SELECT coalesce(sum(status = 'active' AND (due_date IS NULL OR due_date <= ?1)), 0), "
-                        "coalesce(sum(status = 'active'), 0), coalesce(sum(status = 'done'), 0), "
+                        "coalesce(sum(status = 'active' AND due_date > ?1), 0), coalesce(sum(status = 'done'), 0), "
                         "coalesce(sum(status = 'deferred'), 0), coalesce(sum(status = 'trashed'), 0) "
                         "FROM scratches WHERE 1"
         + QString(match ? kFtsClause : "") + filterWhere(filter, std::nullopt, binds);

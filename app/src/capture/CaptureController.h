@@ -27,9 +27,9 @@ public:
 
     CaptureController(noite::Store& store, NoteEdit& editor, std::function<QDate()> today, QObject* parent = nullptr);
 
-    void begin();            // a fresh, blank capture
-    // Loads an existing note (text, due date, colour) without saving it; typing continues at
-    // the end. On failure reports and is left as after begin().
+    void begin();            // a fresh, blank capture, coloured for today's weekday
+    // Loads an existing note (text, due date, colour) without saving it; the cursor starts at
+    // the top. On failure reports and is left as after begin().
     void open(const noite::ScratchId& id);
     void flush();            // save now if there is an unsaved change
     void dismiss();          // Esc / click-away: save, discard if empty, finished()
@@ -41,6 +41,9 @@ public:
     void setManualTags(const QStringList& tags);
 
     static std::optional<noite::Color> nextColor(std::optional<noite::Color> color);
+    // A new note's colour (D38): Monday red, Tuesday orange, Wednesday yellow, Thursday green,
+    // Friday blue, the weekend purple.
+    static noite::Color weekdayColor(QDate day);
 
     std::optional<noite::ScratchId> currentId() const { return id_; }
     std::optional<QDate> due() const { return due_; }
@@ -66,6 +69,7 @@ private:
 
     noite::Store& store_;
     NoteEdit& editor_;
+    std::function<QDate()> today_;
     QTimer autosave_;
     std::optional<noite::ScratchId> id_;
     std::optional<QDate> due_;

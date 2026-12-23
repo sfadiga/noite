@@ -91,7 +91,7 @@ Rotating logs in `data\logs\noite.log` (7 files × 1 MB). One line per message: 
 | `title` | derived from the first line of text, truncated to 60 chars; no AI. (D10) |
 | `created_at`, `modified_at` | automatic (D10) |
 | `due_date` | optional (D9) |
-| `color` | optional, one of 6 swatches; none by default (D10) |
+| `color` | optional, one of 6 swatches; a new note starts with its weekday's (D38), and can be changed or cleared (D10) |
 | `tags` | set; from inline `#tag` in the text and/or a tag field (D10) |
 | `bundle_id` | optional; at most one bundle per scratch (D12) |
 | `status` | `active` \| `done` \| `trashed` (D11) |
@@ -159,13 +159,16 @@ Attachments are shared, not duplicated (safe because of D22).
 ## 6. Board
 
 - A normal window opened by tray click or the board hotkey (default `Ctrl+Alt+B`). (D17)
-- **Tabs:** Today · All · Completed · Deferred · Trash, each showing how many notes it holds under the current search. (D17)
+- **Tabs:** Today · Upcoming · Completed · Deferred · Trash, each showing how many notes it holds under the current search. (D17, D37)
 - **Layout:** card grid (Google Keep–style). Bundles render as stacked cards that expand in place. Drag a card onto another card or a bundle to bundle it. (D17)
 - **Sort:** automatic — overdue, due today, then undated oldest-first. Every active card shows its age ("3h" on its first day, then "12d"), next to its due label if it has one. No manual reordering in v1. (D9, D17)
 - **Filter chips:** one per tag, one per colour, plus Overdue / Due today / No date. Chips of the same kind combine with OR; different kinds combine with AND. Chips that would yield zero results are hidden. (D18)
 - **Search:** as-you-type full-text search over the current tab, combined with active chips. (D19)
-- Keys: `/` search · `N` new · `D` done · `Del` trash · `Ctrl+Z` undo last board action · arrow keys move between cards · `L` defer / bring back · `Ctrl+1`–`Ctrl+5` Today / All / Completed / Deferred / Trash · `Ctrl+E` export. (D30; tab keys added in M7c, Deferred in M8c, export in M8a)
+- Keys: `/` search · `N` new · `D` done · `Del` trash · `Ctrl+Z` undo last board action · arrow keys move between cards · `L` defer / bring back · `Ctrl+1`–`Ctrl+5` Today / Upcoming / Completed / Deferred / Trash · `Ctrl+E` export. (D30; tab keys added in M7c, Deferred in M8c, export in M8a)
 - Theme follows Windows light/dark. (D30)
+- **D37 Upcoming replaces All.** All listed Today's notes plus the ones due later, so without future-dated notes the two tabs were the same list. The second tab is now **Upcoming**: active notes due after today, soonest first. Today is unchanged; every active note is in exactly one of the two.
+- **D38 Weekday colour.** A new note (capture or `N` on the board) starts with its weekday's colour: Monday red, Tuesday orange, Wednesday yellow, Thursday green, Friday blue, the weekend purple. `Ctrl+Shift+C` still cycles it, through no colour too. Opening an existing note never changes its colour.
+- A note opened from the board opens at its first line. The panel it opens in can be resized by its edges and keeps that size until noite quits.
 - **D35 Export (M8a).** One note to a self-contained **HTML** file (images embedded) or an A4 **PDF** (20 mm margins, wide images fitted to the text width, links kept), from the card menu's **Export…** or `Ctrl+E`, on the board or in the note open over it (saved first), on any tab. A Save dialog suggests the title as a safe file name in the last export folder (Documents the first time). Light look, content only. A missing image becomes `[missing image]`; a failed write leaves no file and shows the reason. Design: `docs/superpowers/specs/2026-10-21-m8a-export-design.md`.
 
 ### The radar (D31–D34, added 2026-10-17)
@@ -176,7 +179,7 @@ The app's core promise: **what you capture stays under your radar until you dism
 - **D32 Morning review.** Once a day (trigger: D16) a review steps through what needs a decision: overdue (most overdue first), due today, then stale (D33). When none of those exists, it steps through the undated notes instead, oldest first ("UNDATED · N days old"); notes with a future due date stay out (M8d, the author's call). The rest of the radar stays on the board. For each scratch the user can choose **Done**, **Snooze**, **Keep** or **Trash**. Left goes back and undoes the previous choice. Esc ends early; the notes not reached stay as they are. (M4 R2, R3)
 - **D33 Stale resurfacing.** An undated active scratch whose `modified_at` is older than *N* days (setting, default **7**, range 1–90) comes after the due-today notes in the review, so nothing quietly rots. **Keep** marks it as looked at (`modified_at` = now), so it returns only after another *N* untouched days. (M4 R2, R4)
 - **D34 Snooze = due date.** Snoozing sets a future due date (quick picks: tomorrow, next Monday, pick a date). The scratch leaves Today and comes back on that day (D9). There is no separate snooze state.
-- **D36 Deferred (M8c).** A note can be **deferred**: kept, but off the radar. It leaves Today, All and the morning review (the undated fallback too) and never turns overdue or stale, until it is brought back (`L` on the Deferred tab, or the card menu). Done and trash work from Deferred; restoring from Trash returns it there. Design: `docs/superpowers/specs/2026-10-21-m8c-deferred-design.md`.
+- **D36 Deferred (M8c).** A note can be **deferred**: kept, but off the radar. It leaves Today, Upcoming and the morning review (the undated fallback too) and never turns overdue or stale, until it is brought back (`L` on the Deferred tab, or the card menu). Done and trash work from Deferred; restoring from Trash returns it there. Design: `docs/superpowers/specs/2026-10-21-m8c-deferred-design.md`.
 
 ### Start-of-day review (D16)
 

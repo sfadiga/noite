@@ -69,8 +69,8 @@ public:
     Scratch cloneScratch(const ScratchId& id);
 
     // ---- Board (store_board.cpp, D9, D17, D19) ----
-    // Today: active, overdue -> due today -> undated (oldest first). All: Today's order, then
-    // upcoming by due date. Completed: newest done first. Trash: newest trashed first.
+    // Today: active, overdue -> due today -> undated (oldest first). Upcoming: active and due
+    // after today, soonest first. Completed: newest done first. Trash: newest trashed first.
     // `search` is matched as accent-insensitive word prefixes; blank means no filter.
     // `filter` applies the chips (D18): OR within a kind, AND across kinds.
     QList<ScratchSummary> list(Tab tab, QDate today, const QString& search = {}, const BoardFilter& filter = {}) const;

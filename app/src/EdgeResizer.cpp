@@ -78,6 +78,8 @@ bool EdgeResizer::eventFilter(QObject* watched, QEvent* event)
             g.setTop(std::min(g.top() + delta.y(), g.bottom() + 1 - min.height()));
         if (edges_ & Qt::BottomEdge)
             g.setBottom(std::max(g.bottom() + delta.y(), g.top() - 1 + min.height()));
+        if (!window_->isWindow() && window_->parentWidget()) // a panel stays inside its parent
+            g = g.intersected(window_->parentWidget()->rect());
         window_->setGeometry(g);
         return true;
     }

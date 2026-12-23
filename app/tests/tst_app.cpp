@@ -613,7 +613,7 @@ private slots:
         QVERIFY(backend.registered.contains(App::kBoardHotkeyId));
 
         app.showBoard();
-        app.boardWindow()->setTab(Tab::All);
+        app.boardWindow()->setTab(Tab::Today); // the golden notes are dated in the past
         // A bundle shows as one stack card; count the notes behind the cards.
         auto notesShown = [&] {
             int n = 0;
@@ -969,7 +969,7 @@ private slots:
         QVERIFY(app.store()->settings().setupCompleted);
         QVERIFY(app.captureWindow()->isVisible());
         QCOMPARE(app.captureWindow()->editor()->toPlainText(), QString("draft"));
-        QCOMPARE(app.store()->list(Tab::All, QDate::currentDate(), "Welcome").size(), 0);
+        QCOMPARE(app.store()->list(Tab::Today, QDate::currentDate(), "Welcome").size(), 0);
     }
 
     void wizardFinishSaveFailureToasts()

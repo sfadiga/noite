@@ -8,7 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- The board's All tab is now **Upcoming**: only notes due after today, soonest first. All repeated Today's notes, so the two looked the same unless a note had a future date. `Ctrl+2` opens it.
+- A new note starts with its weekday's colour: Monday red, Tuesday orange, Wednesday yellow, Thursday green, Friday blue, the weekend purple. `Ctrl+Shift+C` still changes it or clears it.
+- The note panel on the board can be resized by its edges, and keeps its size for the next note until noite quits.
 - When Windows logs off or shuts down, the log gets a `session ending` line. Windows ends noite before it can log `noite quit`, so a run that stops without that line is no longer a mystery.
+
+### Fixed
+
+- A note opened from the board opens at its first line, not scrolled to its end.
 
 ## [1.1.0] - 2026-10-21
 

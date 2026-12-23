@@ -48,6 +48,7 @@ struct Board {
     void select(const ScratchId& id) { grid()->setCurrentIndex(window->model().index(window->model().rowOf(id))); }
     ScratchId current() { return window->model().summary(grid()->currentIndex().row()).id; }
     qsizetype count(Tab tab) { return store().list(tab, test::today()).size(); }
+    qsizetype active() { return count(Tab::Today) + count(Tab::Upcoming); }
     // Bundles B and C as "bravo" (alpha, [bravo], on the board).
     BundleId bundleBC()
     {
@@ -179,7 +180,7 @@ private slots:
     void setDueAndClear()
     {
         Board w;
-        w.window->setTab(Tab::All); // a future date takes the card out of Today
+        w.window->setTab(Tab::Upcoming); // a future date moves the card out of Today
         w.select(w.b);
         w.window->setDue(QDate(2026, 10, 16));
         QCOMPARE(w.store().get(w.b).due, std::optional<QDate>(QDate(2026, 10, 16)));
@@ -249,7 +250,7 @@ private slots:
         w.window->cloneSelected();
         w.window->setDue(QDate(2026, 10, 16));
         QCOMPARE(w.window->undoLog().size(), 0);
-        QCOMPARE(w.count(Tab::All), 0);
+        QCOMPARE(w.active(), 0);
     }
 
     void undoLogRunsNewestFirst()

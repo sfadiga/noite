@@ -66,7 +66,7 @@ private slots:
         }
         auto store = Store::open(DataDir::acquire(root), std::make_shared<FixedClock>(t0()));
         QCOMPARE(store->schemaVersion(), 3);
-        QCOMPARE(store->list(Tab::All, today()).size(), 1);
+        QCOMPARE(store->list(Tab::Today, today()).size(), 1);
         QCOMPARE(QDir(root + "/migration-backups").entryList({"noite-v1-*.db"}, QDir::Files).size(), 1);
         store.reset();
         QCOMPARE(rawQuery(root + "/noite.db", "PRAGMA auto_vacuum"), QString("2"));

@@ -25,7 +25,7 @@ class QListView;
 class TabStrip;
 class ChipBar;
 
-// The board (D17): tabs Today · All · Completed · Deferred · Trash, an as-you-type search over
+// The board (D17): tabs Today · Upcoming · Completed · Deferred · Trash, an as-you-type search over
 // the current tab (D19) and a grid of cards. Keys (D30): "/" focuses search; Esc clears a
 // non-empty search, otherwise closes the board; D done/reopen; Del trash/restore; L defer /
 // bring back; Ctrl+Shift+C colour; Ctrl+Z undo; Ctrl+E export. Actions apply to the selected card, and do nothing

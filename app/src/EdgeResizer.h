@@ -9,6 +9,7 @@ class QWidget;
 
 // Lets the user resize the frameless `window` by dragging any edge or corner (a thin band
 // along its border), with the matching resize cursor on hover; never below its minimumSize().
+// A child widget (the board's note panel) also stays inside its parent.
 // Made after a DragMover on the same window, so the band is taken first and the rest of the
 // margin still moves it.
 class EdgeResizer : public QObject {

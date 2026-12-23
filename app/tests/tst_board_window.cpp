@@ -88,7 +88,7 @@ private slots:
         b.window->searchField()->setFocus();
         QTest::keyClicks(b.window->searchField(), "buy");
         QTest::keyClick(b.window->searchField(), Qt::Key_2, Qt::ControlModifier);
-        QCOMPARE(b.window->model().tab(), Tab::All);
+        QCOMPARE(b.window->model().tab(), Tab::Upcoming);
         QCOMPARE(b.window->searchField()->text(), QString("buy"));
     }
 
@@ -314,9 +314,9 @@ private slots:
         QSignalSpy resets(&b.window->model(), &QAbstractItemModel::modelReset);
         BoardFilter red;
         red.colors = {Color::Red};
-        b.window->restoreViewState({Tab::All, "milk", red, {}});
+        b.window->restoreViewState({Tab::Upcoming, "milk", red, {}});
         QCOMPARE(resets.size(), 1);
-        QCOMPARE(b.window->model().tab(), Tab::All);
+        QCOMPARE(b.window->model().tab(), Tab::Upcoming);
         QCOMPARE(b.window->model().search(), QString("milk"));
         QCOMPARE(b.window->model().filter(), red);
     }
